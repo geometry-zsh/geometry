@@ -1,0 +1,6 @@
+# geometry_exec_time - show the elapsed time for long running commands
+
+[[ -n "$GEOMETRY[EXEC_TIME_START]" ]] || return
+local elapsed=$(( EPOCHSECONDS - GEOMETRY[EXEC_TIME_START] ))
+unset 'GEOMETRY[EXEC_TIME_START]'
+(( elapsed > ${GEOMETRY_EXEC_TIME_PATIENCE:=5} )) && geometry::time $elapsed
