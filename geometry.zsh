@@ -13,12 +13,14 @@ builtin typeset -gA GEOMETRY
 (($+GEOMETRY_COMMAND_TITLE)) || GEOMETRY_COMMAND_TITLE=(geometry_last_command geometry_hostname)
 
 builtin autoload -U add-zsh-hook
+zmodload zsh/datetime
 
 fpath+=("${0:A:h}"/functions)
 autoload -Uz \
   geometry_last_command \
   geometry_docker_machine \
   geometry_echo \
+  geometry_exec_time \
   geometry_exitcode \
   geometry_git \
   geometry_hg \
@@ -92,6 +94,9 @@ geometry::set_cmdtitle() {
   builtin echo -ne "\e]1;$cmdTitle\a"
 }
 add-zsh-hook preexec geometry::set_cmdtitle
+
+geometry::exec_time_start() { GEOMETRY[EXEC_TIME_START]=$EPOCHSECONDS; }
+add-zsh-hook preexec geometry::exec_time_start
 
 # set ordinary title (after command has completed)
 geometry::set_title() {
