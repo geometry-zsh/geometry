@@ -104,11 +104,15 @@ add-zsh-hook precmd geometry::set_title
 
 # join outputs of functions - pwd first
 geometry::wrap() {
-  setopt localoptions noautopushd; builtin cd -q $1
+  setopt localoptions noautopushd
+  builtin cd -q -- "$1"
   local -a outputs
   local cmd output
   builtin shift
-  for cmd in $@; do output=$($cmd); ( (( $? )) || [[ -z "${output// }" ]] ) || outputs+=$output; done
+  for cmd in $@; do
+    output=$($cmd)
+    ( (( $? )) || [[ -z "${output// }" ]] ) || outputs+=$output
+  done
 
   builtin echo "${(ej.${GEOMETRY_SEPARATOR:- }.)outputs}"
 }
