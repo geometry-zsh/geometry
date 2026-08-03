@@ -86,7 +86,7 @@ geometry::hostcolor() {
 geometry::set_cmdtitle() {
   # Make command title available for optional consumption by geometry_cmd
   GEOMETRY_LAST_COMMAND=$2
-  local ansiCmdTitle=$(builtin print -P $(geometry::wrap $PWD $GEOMETRY_COMMAND_TITLE))
+  local ansiCmdTitle=$(builtin print -P $(geometry::wrap "$PWD" $GEOMETRY_COMMAND_TITLE))
   local cmdTitle=$(deansi "$ansiCmdTitle")
 
   builtin echo -ne "\e]1;$cmdTitle\a"
@@ -95,7 +95,7 @@ add-zsh-hook preexec geometry::set_cmdtitle
 
 # set ordinary title (after command has completed)
 geometry::set_title() {
-  local ansiTitle=$(print -P $(geometry::wrap $PWD $GEOMETRY_TITLE))
+  local ansiTitle=$(print -P $(geometry::wrap "$PWD" $GEOMETRY_TITLE))
   local title=$(deansi "$ansiTitle")
 
   builtin echo -ne "\e]1;$title\a"
@@ -104,11 +104,15 @@ add-zsh-hook precmd geometry::set_title
 
 # join outputs of functions - pwd first
 geometry::wrap() {
-  setopt localoptions noautopushd; builtin cd -q $1
+  setopt localoptions noautopushd
+  builtin cd -q -- "$1"
   local -a outputs
   local cmd output
   builtin shift
-  for cmd in $@; do output=$($cmd); ( (( $? )) || [[ -z "${output// }" ]] ) || outputs+=$output; done
+  for cmd in $@; do
+    output=$($cmd)
+    ( (( $? )) || [[ -z "${output// }" ]] ) || outputs+=$output
+  done
 
   builtin echo "${(ej.${GEOMETRY_SEPARATOR:- }.)outputs}"
 }
@@ -125,13 +129,13 @@ geometry::rprompt::set() {
 geometry::rprompt() {
   builtin typeset -g GEOMETRY_ASYNC_FD=
   RPROMPT=
-  exec {GEOMETRY_ASYNC_FD}< <(geometry::wrap $PWD $GEOMETRY_RPROMPT)
+  exec {GEOMETRY_ASYNC_FD}< <(geometry::wrap "$PWD" $GEOMETRY_RPROMPT)
   builtin zle -F "$GEOMETRY_ASYNC_FD" geometry::rprompt::set
 }
 
 geometry::prompt() {
   export GEOMETRY_STATUS=$status
-  PROMPT=" $(geometry::wrap $PWD $GEOMETRY_PROMPT) "
+  PROMPT=" $(geometry::wrap "$PWD" $GEOMETRY_PROMPT) "
 }
 
 add-zsh-hook precmd geometry::prompt
@@ -139,7 +143,7 @@ add-zsh-hook precmd geometry::rprompt
 
 geometry::info() { # draw info if no command is given
     ([[ -n "$BUFFER" ]] || [[ -z "$GEOMETRY_INFO" ]]) && zle accept-line && return
-    zle -M "${(%):-$(geometry::wrap $PWD $GEOMETRY_INFO)}"
+    zle -M "${(%):-$(geometry::wrap "$PWD" $GEOMETRY_INFO)}"
 }
 builtin zle -N buffer-empty geometry::info
 builtin bindkey '^M' buffer-empty

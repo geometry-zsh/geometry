@@ -101,4 +101,4 @@ local git_info && git_info=(
   geometry_git_status
 )
 
-geometry::wrap $PWD $git_info
+geometry::wrap "$PWD" $git_info
