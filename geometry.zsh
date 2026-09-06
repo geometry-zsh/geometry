@@ -106,11 +106,11 @@ add-zsh-hook precmd geometry::set_title
 geometry::wrap() {
   setopt localoptions noautopushd; builtin cd -q $1
   local -a outputs
-  local cmd output
+  local cmd output separator=${GEOMETRY_SEPARATOR:- }
   builtin shift
   for cmd in $@; do output=$($cmd); ( (( $? )) || [[ -z "${output// }" ]] ) || outputs+=$output; done
 
-  builtin echo "${(ej.${GEOMETRY_SEPARATOR:- }.)outputs}"
+  builtin echo "${(pj.$separator.)outputs}"
 }
 
 geometry::rprompt::set() {
